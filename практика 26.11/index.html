@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Чудо Обувь — каталог</title>
+<style>
+  :root{
+    --main:#FFFFFF;
+    --extra:#D2F6E7;
+    --accent:#70B2AF;
+    --low:#ff8080;
+    --text:#222222;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:"Calibri",Calibri,Segoe UI,Arial,sans-serif;background:var(--main);color:var(--text);}
+  header{background:var(--extra);padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--accent);}
+  header .logo{height:56px;width:auto;}
+  header h1{font-size:24px;color:var(--text);}
+  header .userbox{margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  header .userbox .who{font-size:15px;}
+  header button.nav{background:var(--accent);color:#fff;border:none;padding:8px 14px;border-radius:6px;font-family:inherit;font-size:15px;cursor:pointer;}
+  header button.nav.ghost{background:#fff;color:var(--text);border:1px solid var(--accent);}
+  main{padding:20px 24px;}
+  .toolbar{background:var(--extra);border-radius:10px;padding:14px;margin-bottom:18px;display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;}
+  .toolbar label{display:flex;flex-direction:column;font-size:13px;color:#445;gap:4px;}
+  .toolbar input,.toolbar select{border:1px solid var(--accent);border-radius:6px;padding:7px 9px;font-family:inherit;font-size:14px;background:#fff;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;}
+  .card{background:#fff;border:1px solid #d9e6e2;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  .card.low{background:var(--low);}
+  .card .photo{height:210px;background:var(--extra);display:flex;align-items:center;justify-content:center;}
+  .card .photo img{max-width:100%;max-height:100%;object-fit:contain;}
+  .card .body{padding:14px;}
+  .card .cat{font-size:12px;color:#466;font-weight:bold;text-transform:uppercase;letter-spacing:.4px;}
+  .card h3{font-size:17px;margin:6px 0 4px;line-height:1.2;}
+  .card .prod{font-size:14px;color:#444;margin-bottom:8px;}
+  .card .comp{font-size:12px;color:#666;margin-bottom:10px;}
+  .card .row{display:flex;justify-content:space-between;align-items:center;margin-top:6px;}
+  .card .price .old{text-decoration:line-through;color:#888;font-size:13px;}
+  .card .price .new{font-size:20px;font-weight:bold;color:var(--text);}
+  .card .price .disc{font-size:12px;color:#0a7d4f;}
+  .card .qty{font-size:13px;color:#333;font-weight:bold;}
+  .card .choose{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;}
+  .card select,.card input[type=number]{border:1px solid var(--accent);border-radius:6px;padding:6px;font-family:inherit;font-size:14px;}
+  .card button{background:var(--accent);color:#fff;border:none;padding:8px 12px;border-radius:6px;font-family:inherit;font-size:14px;cursor:pointer;}
+  .filter-note{font-size:13px;color:#555;margin-bottom:12px;}
+  table{border-collapse:collapse;width:100%;background:#fff;font-size:14px;}
+  th,td{border:1px solid #d5ddd9;padding:8px 10px;text-align:left;vertical-align:top;}
+  th{background:var(--extra);}
+  .orders-wrap{overflow-x:auto;}
+  .btn{background:var(--accent);color:#fff;border:none;padding:8px 14px;border-radius:6px;font-family:inherit;font-size:14px;cursor:pointer;}
+  .btn.ghost{background:#fff;color:var(--text);border:1px solid var(--accent);}
+  .btn.danger{background:#c0392b;}
+  .center{text-align:center;}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:20px;}
+  .modal.open{display:flex;}
+  .modal .box{background:#fff;border-radius:12px;padding:22px;max-width:640px;width:100%;max-height:90vh;overflow:auto;}
+  .modal h2{font-size:20px;margin-bottom:14px;}
+  .modal .f{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;}
+  .modal .f label{font-size:13px;color:#445;}
+  .modal .f input,.modal .f select{border:1px solid var(--accent);border-radius:6px;padding:8px;font-family:inherit;font-size:14px;}
+  .cart-line{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #e3e8e6;font-size:14px;}
+  .login{max-width:420px;margin:60px auto;background:var(--extra);border-radius:14px;padding:30px;text-align:center;}
+  .login img{height:80px;margin-bottom:14px;}
+  .login h2{margin-bottom:6px;}
+  .login p{font-size:14px;color:#555;margin-bottom:18px;}
+  .login input{border:1px solid var(--accent);border-radius:8px;padding:11px;font-family:inherit;font-size:16px;width:100%;text-align:center;}
+  .login button{margin-top:14px;width:100%;background:var(--accent);color:#fff;border:none;border-radius:8px;padding:12px;font-size:16px;font-family:inherit;cursor:pointer;}
+  .hint{font-size:12px;color:#777;margin-top:12px;line-height:1.5;}
+  .role-tag{display:inline-block;background:var(--accent);color:#fff;border-radius:20px;padding:2px 12px;font-size:13px;}
+  .hidden{display:none !important;}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:12px 20px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:50;}
+  .toast.show{opacity:1;}
+  .sum{font-size:16px;font-weight:bold;margin-top:12px;}
+</style>
+</head>
+<body>
+<div id="loginView" class="login">
+  <img class="logo" src="images/logo.png" alt="Чудо Обувь">
+  <h2>Чудо Обувь</h2>
+  <p>Вход в систему. Введите логин.</p>
+  <div class="f">
+    <label>Логин</label>
+    <input id="loginInput" type="text" placeholder="Например, isivanov" autocomplete="off" aria-label="Логин">
+  </div>
+  <button id="loginBtn">Войти</button>
+  <div class="hint"><br>Логин: isivanov<br></div>
+</div>
+
+<div id="appView" class="hidden">
+  <header>
+    <img class="logo" src="images/logo.png" alt="Чудо Обувь">
+    <h1 id="pageTitle">Каталог обуви «Чудо Обувь»</h1>
+    <div class="userbox">
+      <span class="who" id="whoami"></span>
+      <span class="role-tag" id="roleTag"></span>
+      <button class="nav ghost" id="toCatalogBtn">Каталог</button>
+      <button class="nav" id="toOrdersBtn">Заказы</button>
+      <button class="nav ghost" id="logoutBtn">Выйти</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="catalogView">
+      <div class="toolbar">
+        <label>Поиск
+          <input type="text" id="searchInput" placeholder="Название, производство, состав..." aria-label="Поиск">
+        </label>
+        <label>Категория
+          <select id="catSelect" aria-label="Категория"><option value="">Все категории</option></select>
+        </label>
+        <label>Подкатегория
+          <select id="subSelect" aria-label="Подкатегория"><option value="">Все подкатегории</option></select>
+        </label>
+        <label>Сортировка
+          <select id="sortSelect" aria-label="Сортировка">
+            <option value="">Без сортировки</option>
+            <option value="name">По названию (А-Я)</option>
+            <option value="price-asc">По цене (возр.)</option>
+            <option value="price-desc">По цене (убыв.)</option>
+          </select>
+        </label>
+      </div>
+      <div class="filter-note" id="catalogNote"></div>
+      <div class="grid" id="catalogGrid"></div>
+    </div>
+
+    <div id="ordersView" class="hidden">
+      <button class="btn" id="newOrderBtn">Добавить заказ</button>
+      <div class="orders-wrap" style="margin-top:14px;">
+        <table>
+          <thead>
+            <tr><th>№</th><th>Дата</th><th>ФИО клиента</th><th>Позиций</th><th>Сумма</th><th>Действия</th></tr>
+          </thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="orderModal" class="modal">
+  <div class="box">
+    <h2 id="orderModalTitle">Заказ</h2>
+    <div class="f">
+      <label>Дата заказа</label>
+      <input type="date" id="orderDate" aria-label="Дата заказа">
+    </div>
+    <div class="f">
+      <label>ФИО клиента</label>
+      <input type="text" id="orderFio" aria-label="ФИО клиента">
+    </div>
+    <div id="orderItems"></div>
+    <div class="sum" id="orderSum"></div>
+  </div>
+</div>
+
+<div id="editOrderModal" class="modal">
+  <div class="box">
+    <h2>Редактирование заказа №<span id="editOrderNum"></span></h2>
+    <div class="f"><label>Дата</label><input type="date" id="editDate" aria-label="Дата заказа"></div>
+    <div class="f"><label>ФИО клиента</label><input type="text" id="editFio" aria-label="ФИО клиента"></div>
+    <div id="editItems"></div>
+    <div class="sum" id="editSum"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Подготовка данных ---------- */
+  // Нормализуем имена товаров/производителей для сопоставления из файлов импорта
+  function norm(s){ return String(s||"").replace(/\s+/g," ").trim().toLowerCase(); }
+
+  const products = PRODUCTS.slice();
+
+  // Вычисляем остатки по модели: суммарно по всем размерам
+  function totalQty(product){
+    let n = 0;
+    for(const st of STOCK){
+      if(norm(st[0])===norm(product.name) && norm(st[1])===norm(product.prod)) n += st[3];
+    }
+    return n;
+  }
+
+  // Доступные размеры для модели (без нулевых остатков)
+  function availableSizes(product){
+    const list = [];
+    for(const st of STOCK){
+      if(norm(st[0])===norm(product.name) && norm(st[1])===norm(product.prod) && st[3]>0) list.push(st[2]);
+    }
+    return list.sort(function(a,b){return a-b;});
+  }
+
+  // Функция для парсинга дат вида "4/2/26" -> объект Date (месяц в формате import = М/Д/Г)
+  // По колонке "Дата заказа" в Orders: значение 4/2/26, заказы стоят от апреля. В США-формате это 4 февраля, в RU 2 апреля.
+  // Учитывая месяц "4" и что заказы про апрель-май, интерпретируем как ДД/ММ/Г путем: первый компонент - день? нет.
+  // Примем: формат М/Д/Г (месяц/день/год) как в исходных данных.
+  function parseOrderDate(s){
+    const p = String(s).split("/");
+    if(p.length!==3) return new Date();
+    let month = parseInt(p[0],10), day = parseInt(p[1],10), year = parseInt(p[2],10);
+    if(year<100) year += 2000;
+    return new Date(year, month-1, day);
+  }
+
+  // Сегодня (день расчёта)
+  const today = new Date();
+  // Предыдущий календарный месяц: год и месяц
+  let prevY = today.getFullYear(), prevM = today.getMonth()-1;
+  if(prevM<0){ prevM=11; prevY--; }
+
+  // Какие модели имеют заказы в предыдущем календарном месяце (для скидки 25%)
+  const soldPrevMonth = new Set();
+  for(const o of ORDERS){
+    const d = parseOrderDate(o[1]);
+    if(d.getFullYear()===prevY && d.getMonth()===prevM){
+      soldPrevMonth.add(norm(o[4])+"|"+norm(o[5]));
+    }
+  }
+
+  // Скидка 25% применяется к товарам, по которым НЕТ заказов в предыдущем календарном месяце
+  function priceWithDiscount(product){
+    const key = norm(product.name)+"|"+norm(product.prod);
+    const discounted = !soldPrevMonth.has(key);
+    const newPrice = Math.round(product.price * 0.75);
+    return { hasDiscount: discounted, old: product.price, price: discounted ? newPrice : product.price };
+  }
+
+  /* ---------- Сессия ---------- */
+  let currentUser = null; // {fio, login, role}
+
+  const usersMap = {};
+  USERS.forEach(function(u){
+    const fio = [u[0],u[1],u[2]].join(" ");
+    usersMap[u[3]] = { login:u[3], fio:fio, last:u[0], first:u[1], middle:u[2], role:u[4] };
+  });
+
+  const CAN = {
+    "Администратор": { catalog:true, catalogFilter:true, order:true, viewOrders:true, addOrder:true, deleteOrder:true, editOrder:true },
+    "Менеджер":      { catalog:true, catalogFilter:true, order:true, viewOrders:true, addOrder:true, deleteOrder:true, editOrder:false },
+    "Авторизованный пользователь": { catalog:true, catalogFilter:true, order:true, viewOrders:false, addOrder:false, deleteOrder:false, editOrder:false },
+    "Неавторизованный пользователь": { catalog:true, catalogFilter:false, order:false, viewOrders:false, addOrder:false, deleteOrder:false, editOrder:false },
+  };
+
+  /* ---------- Элементы ---------- */
+  const $ = function(id){ return document.getElementById(id); };
+  const loginView=$("loginView"), appView=$("appView");
+  const loginInput=$("loginInput"), loginBtn=$("loginBtn");
+  const whoami=$("whoami"), roleTag=$("roleTag");
+  const pageTitle=$("pageTitle");
+  const catalogView=$("catalogView"), ordersView=$("ordersView");
+  const catalogGrid=$("catalogGrid"), catalogNote=$("catalogNote");
+  const searchInput=$("searchInput"), catSelect=$("catSelect"), subSelect=$("subSelect"), sortSelect=$("sortSelect");
+  const ordersBody=$("ordersBody"), newOrderBtn=$("newOrderBtn");
+  const toastEl=$("toast");
+
+  function toast(msg){ toastEl.textContent=msg; toastEl.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(function(){toastEl.classList.remove("show");},2200); }
+
+  /* ---------- Каталог: фильтры ---------- */
+  const catOptions = [];
+  const subOptions = [];
+  products.forEach(function(p){
+    if(catOptions.indexOf(p.cat)<0) catOptions.push(p.cat);
+    if(subOptions.indexOf(p.sub)<0) subOptions.push(p.sub);
+  });
+  catSelect.innerHTML = '<option value="">Все категории</option>'+catOptions.map(function(c){return '<option value="'+c+'">'+c+'</option>';}).join("");
+  subSelect.innerHTML = '<option value="">Все подкатегории</option>'+subOptions.map(function(c){return '<option value="'+c+'">'+c+'</option>';}).join("");
+  catSelect.addEventListener("change", renderCatalog);
+  subSelect.addEventListener("change", renderCatalog);
+  searchInput.addEventListener("input", renderCatalog);
+  sortSelect.addEventListener("change", renderCatalog);
+
+  function fmt(n){ return n.toLocaleString("ru-RU"); }
+
+  function renderCatalog(){
+    let q = searchInput.value.toLowerCase();
+    let cat = catSelect.value, sub = subSelect.value;
+    let list = products.filter(function(p){
+      if(cat && p.cat!==cat) return false;
+      if(sub && p.sub!==sub) return false;
+      if(q){ const hay=(p.name+" "+p.prod+" "+p.comp+" "+p.cat+" "+p.sub).toLowerCase(); if(hay.indexOf(q)<0) return false; }
+      return true;
+    });
+    const s = sortSelect.value;
+    if(s==="name"){ list=list.slice().sort(function(a,b){ return a.name.localeCompare(b.name,"ru"); }); }
+    else if(s==="price-asc"){ list=list.slice().sort(function(a,b){ return priceWithDiscount(a).price-priceWithDiscount(b).price; }); }
+    else if(s==="price-desc"){ list=list.slice().sort(function(a,b){ return priceWithDiscount(b).price-priceWithDiscount(a).price; }); }
+
+    catalogNote.textContent = "Найдено моделей: " + list.length + ". " + (can("catalogFilter") ? "Доступны поиск, фильтрация и сортировка." : "Просмотр каталога без фильтрации и сортировки.");
+    catalogGrid.innerHTML = "";
+
+    if(list.length===0){ catalogGrid.innerHTML = '<div>По запросу ничего не найдено.</div>'; return; }
+
+    list.forEach(function(p){
+      const total = totalQty(p);
+      const sizes = availableSizes(p);
+      const pc = priceWithDiscount(p);
+      const low = total<=3;
+      const card = document.createElement("div");
+      card.className = "card" + (low ? " low" : "");
+      const qtyLabel = total>5 ? "много" : "мало";
+
+      let chooseHtml = "";
+      if(can("order")){
+        if(sizes.length>0){
+          chooseHtml = '<div class="choose">'+
+            '<select>'+sizes.map(function(sz){return '<option value="'+sz+'">Размер '+sz+'</option>';}).join("")+'</select>'+
+            '<input type="number" min="1" value="1" style="width:64px">'+
+            '<button class="add">В корзину</button></div>';
+        } else {
+          chooseHtml = '<div class="choose"><button class="add">В корзину</button></div>';
+        }
+      }
+
+      card.innerHTML =
+        '<div class="photo"><img src="images/'+p.img+'" alt="'+p.name+'" onerror="this.src=\'images/picture.png\'"></div>'+
+        '<div class="body">'+
+          '<div class="cat">'+p.cat+' · '+p.sub+'</div>'+
+          '<h3>'+p.name+'</h3>'+
+          '<div class="prod">Производство: '+p.prod+'</div>'+
+          '<div class="comp">'+p.comp+'</div>'+
+          '<div class="row"><div class="price">'+
+            (pc.hasDiscount ? '<div class="old">'+fmt(pc.old)+' ₽</div><div class="new">'+fmt(pc.price)+' ₽</div><div class="disc">−25% скидка</div>' : '<div class="new">'+fmt(pc.price)+' ₽</div>')+
+          '</div><div class="qty">На складе: '+qtyLabel+' ('+total+' пар)</div></div>'+
+          chooseHtml+
+        '</div>';
+
+      if(can("order")){
+        const btn = card.querySelector(".add");
+        btn.addEventListener("click", function(){
+          let size = null; let q=1;
+          const sel = card.querySelector("select");
+          const qin = card.querySelector("input[type=number]");
+          if(sel) size = parseFloat(sel.value);
+          if(qin) q = Math.max(1, parseInt(qin.value,10)||1);
+          addToCart(p, size, q);
+        });
+      }
+      catalogGrid.appendChild(card);
+    });
+  }
+
+  /* ---------- Роли / права ---------- */
+  function rights(){ return CAN[currentUser.role]; }
+  function can(k){ if(!currentUser) return false; const r=rights(); return r? !!r[k] : false; }
+
+  /* ---------- Корзина (для оформления заказа) ---------- */
+  let cart = []; // {key, name, prod, cat, size, qty, price}
+  function cartKey(name,prod,size){ return norm(name)+"|"+norm(prod)+"|"+size; }
+  function addToCart(product, size, qty){
+    // проверим наличие
+    let availAll = totalQty(product);
+    if(availAll<=0){ toast("Нет в наличии"); return; }
+    let existing = cart.find(function(c){ return c.name===product.name && c.prod===product.prod && c.size===size; });
+    if(existing){ existing.qty += qty; }
+    else { cart.push({ name:product.name, prod:product.prod, cat:product.cat, size:size, qty:qty, price:product.price }); }
+    toast("Добавлено: "+product.name + (size!=null ? " (размер "+size+")":"") + " × "+qty);
+    renderCartModal();
+    openOrderModal("new");
+  }
+
+  function renderCartModal(){
+    // строим позиции в модалке "Новый заказ"
+    const box=$("orderItems"); box.innerHTML="";
+    cart.forEach(function(c,idx){
+      const line=document.createElement("div");
+      line.className="cart-line";
+      line.innerHTML = "<strong>"+c.name+"</strong> <span>("+(c.size!=null?c.size:"-")+")</span> "+
+        "<input type='number' min='1' value='"+c.qty+"' style='width:56px' data-idx='"+idx+"'> "+
+        "<span>"+fmt(c.price)+"₽/шт</span>";
+      const del=document.createElement("button");
+      del.className="btn danger"; del.textContent="Удалить";
+      del.style.padding="4px 10px"; del.style.fontSize="13px";
+      del.addEventListener("click", function(){ cart.splice(idx,1); renderCartModal(); computeSum(); });
+      line.appendChild(del);
+      box.appendChild(line);
+    });
+    // связываем изменение количества
+    box.querySelectorAll("input[type=number]").forEach(function(inp){
+      inp.addEventListener("change", function(){
+        const i=parseInt(inp.getAttribute("data-idx"),10);
+        cart[i].qty=Math.max(1, parseInt(inp.value,10)||1);
+        computeSum();
+      });
+    });
+    computeSum();
+  }
+
+  function computeSum(){
+    let s=0; cart.forEach(function(c){ s+=c.price*c.qty; });
+    $("orderSum").textContent="Итого: "+fmt(s)+" ₽";
+  }
+
+  /* ---------- Модалки ---------- */
+  function openModal(id){ $(id).classList.add("open"); }
+  function closeModal(id){ $(id).classList.remove("open"); }
+
+  /* ---------- Заказы ---------- */
+  // Представление заказов: сгруппируем из ORDERS, плюс можем добавить свои
+  let orders = buildOrders();
+
+  function buildOrders(){
+    const map = {};
+    ORDERS.forEach(function(o){
+      if(!map[o[0]]) map[o[0]] = { num:o[0], date:o[1], fio:o[2], items:[] };
+      map[o[0]].items.push({ cat:o[3], name:o[4], prod:o[5], size:o[6], qty:o[7], price:o[8] });
+    });
+    return Object.keys(map).sort(function(a,b){return a-b;}).map(function(k){return map[k];});
+  }
+
+  function renderOrders(){
+    if(!can("viewOrders")){ ordersView.classList.add("hidden"); return; }
+    ordersView.classList.remove("hidden");
+    newOrderBtn.classList.toggle("hidden", !can("addOrder"));
+    ordersBody.innerHTML="";
+    orders.forEach(function(o){
+      const total=o.items.reduce(function(s,i){return s+i.price*i.qty;},0);
+      const tr=document.createElement("tr");
+      tr.innerHTML = "<td>"+o.num+"</td><td>"+o.date+"</td><td>"+o.fio+"</td><td>"+o.items.length+"</td><td>"+fmt(total)+" ₽</td><td>";
+      const td=tr.querySelector("td:last-child");
+      const view=document.createElement("button"); view.className="btn ghost"; view.textContent="Состав"; view.style.marginRight="6px";
+      view.addEventListener("click", function(){ showOrder(o); });
+      td.appendChild(view);
+      if(can("editOrder")){
+        const ed=document.createElement("button"); ed.className="btn ghost"; ed.textContent="Изменить"; ed.style.marginRight="6px";
+        ed.addEventListener("click", function(){ openEditOrder(o); });
+        td.appendChild(ed);
+      }
+      if(can("deleteOrder")){
+        const del=document.createElement("button"); del.className="btn danger"; del.textContent="Удалить";
+        del.addEventListener("click", function(){ if(confirm("Удалить заказ №"+o.num+"?")){ orders=orders.filter(function(x){return x.num!==o.num;}); renderOrders(); toast("Заказ удалён"); } });
+        td.appendChild(del);
+      }
+      ordersBody.appendChild(tr);
+    });
+  }
+
+  function showOrder(o){
+    // просмотр состава заказа
+    document.querySelector("#orderModal h2").textContent="Заказ №"+o.num+" от "+o.date+" — "+o.fio;
+    $("orderDate").value=o.date; $("orderFio").value=o.fio;
+    const box=$("orderItems"); box.innerHTML="";
+    o.items.forEach(function(i){
+      const line=document.createElement("div"); line.className="cart-line";
+      line.innerHTML="<strong>"+i.name+"</strong> <span>(размер "+(i.size!=null?i.size:"-")+")</span> — "+i.qty+" шт × "+fmt(i.price)+"₽ = "+fmt(i.price*i.qty)+" ₽";
+      box.appendChild(line);
+    });
+    const s=o.items.reduce(function(a,b){return a+b.price*b.qty;},0);
+    $("orderSum").textContent="Итого: "+fmt(s)+" ₽";
+    // блокируем редактирование полей при обычном просмотре
+    $("orderDate").disabled=true; $("orderFio").disabled=true;
+    if(can("editOrder") && !cart.length){ /* nothing*/ }
+    openModal("orderModal");
+  }
+
+  function openOrderModal(mode){
+    $("orderDate").disabled = false; $("orderFio").disabled = false;
+    document.querySelector("#orderModal h2").textContent = "Новый заказ";
+    // дата по умолчанию сегодня
+    if(!$("orderDate").value){ const d=new Date(); $("orderDate").value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+    renderCartModal();
+    openModal("orderModal");
+  }
+
+  function openEditOrder(o){
+    $("editOrderNum").textContent=o.num;
+    $("editDate").value=o.date; $("editFio").value=o.fio;
+    const box=$("editItems"); box.innerHTML="";
+    o.items.forEach(function(i,idx){
+      const line=document.createElement("div"); line.className="cart-line";
+      line.innerHTML="<strong>"+i.name+"</strong> <span>(размер "+(i.size!=null?i.size:"-")+")</span> — кол-во <input type='number' min='1' value='"+i.qty+"' style='width:56px' data-eidx='"+idx+"'> × "+fmt(i.price)+"₽";
+      box.appendChild(line);
+    });
+    box.querySelectorAll("input").forEach(function(inp){ inp.addEventListener("change", function(){ const i=parseInt(inp.getAttribute("data-eidx"),10); o.items[i].qty=Math.max(1,parseInt(inp.value,10)||1); const s=o.items.reduce(function(a,b){return a+b.price*b.qty;},0); $("editSum").textContent="Итого: "+fmt(s)+" ₽"; }); });
+    const s=o.items.reduce(function(a,b){return a+b.price*b.qty;},0);
+    $("editSum").textContent="Итого: "+fmt(s)+" ₽";
+    openModal("editOrderModal");
+  }
+
+  // Кнопка "Сохранить новый заказ" - поместим в модалку. Добавим кнопку вручную в modal box.
+  (function(){
+    const box=$("orderModal").querySelector(".box");
+    const btn=document.createElement("button"); btn.className="btn"; btn.textContent="Сохранить заказ"; btn.id="saveOrderBtn";
+    box.appendChild(btn);
+    btn.addEventListener("click", function(){
+      if(!cart.length){ toast("Корзина пуста"); return; }
+      const fio=$("orderFio").value.trim();
+      if(!fio){ toast("Укажите ФИО клиента"); return; }
+      let max=0; orders.forEach(function(o){ if(o.num>max) max=o.num; });
+      const num=max+1;
+      const date=$("orderDate").value || today.toISOString().slice(0,10);
+      const items=cart.map(function(c){ return { cat:c.cat, name:c.name, prod:c.prod, size:c.size, qty:c.qty, price:c.price }; });
+      orders.push({ num:num, date:date, fio:fio, items:items });
+      cart=[];
+      closeModal("orderModal");
+      renderCartModal();
+      renderOrders();
+      toast("Заказ №"+num+" создан");
+    });
+  })();
+
+  // Кнопка сохранения редактирования
+  (function(){
+    const box=$("editOrderModal").querySelector(".box");
+    const btn=document.createElement("button"); btn.className="btn"; btn.textContent="Сохранить изменения"; btn.style.marginRight="8px"; btn.id="saveEditBtn";
+    box.appendChild(btn);
+    btn.addEventListener("click", function(){
+      const num=parseInt($("editOrderNum").textContent,10);
+      const o=orders.find(function(x){return x.num===num;});
+      if(o){ o.date=$("editDate").value || o.date; o.fio=$("editFio").value || o.fio; }
+      closeModal("editOrderModal");
+      renderOrders();
+      toast("Изменения сохранены");
+    });
+  })();
+
+  // Закрытие модалок по клику на фон
+  ["orderModal","editOrderModal"].forEach(function(id){
+    $(id).addEventListener("click", function(e){ if(e.target===this) closeModal(id); });
+  });
+
+  /* ---------- Навигация ---------- */
+  function showCatalog(){ catalogView.classList.remove("hidden"); ordersView.classList.add("hidden"); pageTitle.textContent="Каталог обуви «Чудо Обувь»"; }
+  function showOrders(){ if(!can("viewOrders")){ toast("Недостаточно прав"); showCatalog(); return; } catalogView.classList.add("hidden"); ordersView.classList.remove("hidden"); pageTitle.textContent="Заказы"; renderOrders(); }
+
+  $("toCatalogBtn").addEventListener("click", showCatalog);
+  $("toOrdersBtn").addEventListener("click", showOrders);
+  $("newOrderBtn").addEventListener("click", function(){ cart=[]; renderCartModal(); openOrderModal("new"); });
+
+  /* ---------- Вход ---------- */
+  loginBtn.addEventListener("click", tryLogin);
+  loginInput.addEventListener("keydown", function(e){ if(e.key==="Enter") tryLogin(); });
+
+  function tryLogin(){
+    const v=loginInput.value.trim().toLowerCase();
+    if(!v){ toast("Введите логин"); return; }
+    const u=usersMap[v];
+    if(!u){ toast("Пользователь не найден"); return; }
+    currentUser=u;
+    loginView.classList.add("hidden"); appView.classList.remove("hidden");
+    whoami.textContent="Вы вошли как: "+u.fio;
+    roleTag.textContent=u.role;
+    cart=[];
+    applyAccess();
+    showCatalog();
+    toast("Добро пожаловать, "+u.first+"!");
+  }
+
+  $("logoutBtn").addEventListener("click", function(){ currentUser=null; appView.classList.add("hidden"); loginView.classList.remove("hidden"); loginInput.value=""; });
+
+  // Переключатели прав после входа
+  function applyAccess(){
+    $("toOrdersBtn").style.display = can("viewOrders") ? "" : "none";
+    // неавторизованный: в этой системе вход только по логину из списка, поэтому роли всегда авторизованные
+    const disabled=!can("catalogFilter");
+    searchInput.disabled=disabled; catSelect.disabled=disabled; subSelect.disabled=disabled; sortSelect.disabled=disabled;
+  }
+
+  /* init */
+  renderCatalog();
+  // Нужно, чтобы в каталоге фильтры были активны по умолчанию для всех ролей после входа.
+  // До входа каталог не показываем.
+})();
+</script>
+</body>
+</html>
